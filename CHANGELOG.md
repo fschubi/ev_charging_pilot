@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.29.0 – 2026-11-30
+
+Fahrten wie im Auto:
+- **Etappen werden zu Fahrten zusammengefasst.** Stand das Auto höchstens 4 Stunden, gehört
+  die nächste Etappe zur selben Fahrt – so setzt auch der Smart seine Werte „ab Start“
+  zurück. Eine Einkaufsrunde ist damit eine Zeile, aufklappbar in die einzelnen Etappen.
+- **Gilt rückwirkend** für alle gespeicherten Fahrten; an den Daten selbst ändert sich nichts.
+- **Einstellbar** unter Einstellungen → Statistik: „Standzeit, bis zu der es dieselbe Fahrt
+  ist“ (0–12 Stunden, 0 = jede Etappe einzeln wie bisher).
+- Die Minuten einer Fahrt sind reine Fahrzeit, die Standzeit steht in den Details. Wurde
+  zwischendurch geladen, erscheint ⚡ beim Ladestand. Aus dem Kilometerstand nachgetragene
+  Fahrten bleiben einzeln.
+- Die Zahl „Fahrten“ in der Jahresübersicht und der CSV-Export zählen noch Etappen.
+
 ## 0.28.4 – 2026-11-27
 
 - **Neu konfigurieren mit Home Assistant 2026.12.** Home Assistant verbietet ab 2026.12,

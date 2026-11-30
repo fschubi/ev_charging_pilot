@@ -343,6 +343,13 @@ const duration = (from, to) => {
   return min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
 };
 
+/** Minutes as "1 h 23 min". */
+const minutes = (value) => {
+  if (value === null || value === undefined) return "–";
+  const min = Math.round(value);
+  return min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+};
+
 /** One trip: speed on top, battery power (drive / recuperation) and SOC below. */
 function tripSvg(d) {
   const trace = (d.trace || []).filter((p) => p[1] !== null || p[2] !== null || p[3] !== null);
@@ -782,7 +789,7 @@ class EvPilotPanel extends HTMLElement {
   // A fresh cache closes the detail rows whose data it held.
   _resetCache() {
     this._cache = {};
-    this._sessionOpen = this._tripOpen = null;
+    this._sessionOpen = this._tripOpen = this._journeyOpen = null;
     this._tempOpen = false;
   }
 
@@ -986,8 +993,8 @@ class EvPilotPanel extends HTMLElement {
           c.monthKey = key;
         }
       } else if (this._view === "drive") {
-        if (!c.trips) {
-          c.trips = await this._ws("get_trips", { limit: 200 });
+        if (!c.journeys) {
+          c.journeys = await this._ws("get_journeys", { limit: 100 });
           c.external = await this._ws("get_external_charges", { limit: 200 });
           c.temps = await this._ws("get_temperature_statistics", { year: this._year });
           c.yearDrive = await this._ws("get_year_statistics", { year: this._year });
@@ -1100,6 +1107,8 @@ class EvPilotPanel extends HTMLElement {
       el.addEventListener("click", () => this._toggleSession(el.dataset.session)));
     root.querySelectorAll("tr[data-trip]").forEach((el) =>
       el.addEventListener("click", () => this._toggleTrip(el.dataset.trip)));
+    root.querySelectorAll("tr[data-journey]").forEach((el) =>
+      el.addEventListener("click", () => this._toggleJourney(el.dataset.journey)));
     root.querySelectorAll("details[data-details]").forEach((el) =>
       el.addEventListener("toggle", () => {
         this._openDetails = this._openDetails || new Set();
@@ -1947,6 +1956,59 @@ class EvPilotPanel extends HTMLElement {
     this._render(true);
   }
 
+  _toggleJourney(id) {
+    this._journeyOpen = this._journeyOpen === id ? null : id;
+    this._tripOpen = null;
+    this._render(true);
+  }
+
+  // The table cells a trip (leg) and a journey have in common.
+  _tripCells(t, score) {
+    const range = t.range_start_km !== null && t.range_start_km !== undefined && !t.charged_between
+      ? `${num(t.range_start_km, 0)}→${num(t.range_end_km, 0)}` : "";
+    const versus = t.range_accuracy_pct ? rangeVs(t.range_accuracy_pct) : "";
+    return `<td class="n">${num(t.distance_km, 1)}</td><td class="n">${num(t.duration_min, 0)}</td>
+      <td class="n">${num(t.consumption_kwh_100km, 1)}</td><td class="n">${num(t.outside_temp_avg_c, 0)}</td>
+      <td class="n">${num(t.soc_start_pct, 0)}→${num(t.soc_end_pct, 0)}${t.charged_between ? ` <span title="zwischendurch geladen">⚡</span>` : ""}</td>
+      <td class="n">${[range, versus].filter(Boolean).join(" · ") || "–"}</td>
+      <td class="n">${score !== null && score !== undefined ? num(score, 0) : "–"}</td><td><span class="pill ${t.quality === "GOOD" ? "ok" : "warn"}">${esc(QUALITY_TEXT[t.quality] || t.quality)}</span></td>`;
+  }
+
+  _tripRow(t) {
+    const open = this._tripOpen === t.trip_id;
+    return `<tr class="sess-row${open ? " open" : ""}" data-trip="${esc(t.trip_id)}" title="Details anzeigen"><td>${dateTime(t.started_at)}</td>
+      ${this._tripCells(t, t.style && t.style.score)}</tr>
+      ${open ? `<tr class="sess-open"><td colspan="9">${this._tripDetailHtml(t)}</td></tr>` : ""}`;
+  }
+
+  // A journey of one leg is that trip; several legs fold out into a list of their own.
+  _journeyRow(j) {
+    if (j.legs.length === 1) return this._tripRow(j.legs[0]);
+    const open = this._journeyOpen === j.journey_id;
+    return `<tr class="sess-row${open ? " open" : ""}" data-journey="${esc(j.journey_id)}" title="Etappen anzeigen"><td>${dateTime(j.started_at)}<div class="sub">${open ? "▾" : "▸"} ${j.legs.length} Etappen</div></td>
+      ${this._tripCells(j, j.style_score)}</tr>
+      ${open ? `<tr class="sess-open"><td colspan="9">${this._journeyDetailHtml(j)}</td></tr>` : ""}`;
+  }
+
+  _journeyDetailHtml(j) {
+    const row = (label, value) => `<div class="row"><span>${label}</span><b>${value}</b></div>`;
+    return `<div class="sess-detail">
+      <div class="sess-grid">
+        <div>${row("Zeitraum", `${dateTime(j.started_at)} – ${time(j.ended_at)}`)}${row("Fahrzeit", minutes(j.duration_min))}
+          ${row("Standzeit dazwischen", minutes(j.stop_min))}</div>
+        <div>${row("Strecke", num(j.distance_km, 1, "km"))}${row("Ø Geschwindigkeit", num(j.average_speed_kmh, 0, "km/h"))}
+          ${row("Verbrauch", num(j.consumption_kwh_100km, 1, "kWh/100 km"))}</div>
+        <div>${row("Verbraucht", num(j.vehicle_energy_used_kwh, 2, "kWh"))}${row("Rekuperiert", num(j.recovered_energy_kwh, 2, "kWh"))}
+          ${row("SOC", `${num(j.soc_start_pct, 0, "%")} → ${num(j.soc_end_pct, 0, "%")}${j.charged_between ? " (zwischendurch geladen)" : ""}`)}</div>
+      </div>
+      <h3>Etappen</h3>
+      <div class="scroll"><table>
+        <tr><th>Start</th><th class="n">km</th><th class="n">min</th><th class="n">kWh/100</th><th class="n">°C</th><th class="n">SOC</th><th class="n">Reichweite</th><th class="n">Fahrstil</th><th>Qualität</th></tr>
+        ${j.legs.map((t) => this._tripRow(t)).join("")}
+      </table></div>
+    </div>`;
+  }
+
   async _toggleSession(id) {
     this._sessionOpen = this._sessionOpen === id ? null : id;
     const cache = this._cache.sessionDetail = this._cache.sessionDetail || {};
@@ -1964,7 +2026,7 @@ class EvPilotPanel extends HTMLElement {
     const c = this._cache;
     const y = c.yearDrive || {};
     const temps = c.temps || { bands: {}, seasons: {} };
-    const trips = (c.trips && c.trips.items) || [];
+    const journeys = (c.journeys && c.journeys.items) || [];
     const external = (c.external && c.external.items) || [];
     const group = (title, entries) => `<div class="card wide"><h2>${title}</h2><div class="scroll"><table>
       <tr><th></th><th class="n">km</th><th class="n">Fahrzeug kWh/100</th><th class="n">Netz kWh/100*</th><th class="n">Rekup. %</th><th class="n">Neben kWh</th><th class="n" title="Wie weit du im Vergleich zur Reichweitenanzeige gekommen bist">gegen Anzeige</th><th class="n" title="Eigener Fahrstil-Wert 0–100, nach Strecke gewichtet">Fahrstil</th><th class="n">€*</th></tr>
@@ -1986,12 +2048,7 @@ class EvPilotPanel extends HTMLElement {
       ${group("Jahreszeiten", temps.seasons)}
       <div class="card wide"><h2>Fahrten</h2><div class="scroll"><table>
         <tr><th>Start</th><th class="n">km</th><th class="n">min</th><th class="n">kWh/100</th><th class="n">°C</th><th class="n">SOC</th><th class="n" title="Reichweitenanzeige Start → Ende, und wie weit du im Vergleich gekommen bist">Reichweite</th><th class="n" title="Eigener Fahrstil-Wert 0–100 (sanft beschleunigt, gleichmäßig, vorausschauend)">Fahrstil</th><th>Qualität</th></tr>
-        ${trips.slice(0, 50).map((t) => `<tr class="sess-row${this._tripOpen === t.trip_id ? " open" : ""}" data-trip="${esc(t.trip_id)}" title="Details anzeigen"><td>${dateTime(t.started_at)}</td><td class="n">${num(t.distance_km, 1)}</td><td class="n">${num(t.duration_min, 0)}</td>
-          <td class="n">${num(t.consumption_kwh_100km, 1)}</td><td class="n">${num(t.outside_temp_avg_c, 0)}</td>
-          <td class="n">${num(t.soc_start_pct, 0)}→${num(t.soc_end_pct, 0)}</td>
-          <td class="n">${t.range_start_km !== null && t.range_start_km !== undefined ? `${num(t.range_start_km, 0)}→${num(t.range_end_km, 0)}${t.range_accuracy_pct ? ` · ${rangeVs(t.range_accuracy_pct)}` : ""}` : "–"}</td>
-          <td class="n">${t.style ? num(t.style.score, 0) : "–"}</td><td><span class="pill ${t.quality === "GOOD" ? "ok" : "warn"}">${esc(QUALITY_TEXT[t.quality] || t.quality)}</span></td></tr>
-          ${this._tripOpen === t.trip_id ? `<tr class="sess-open"><td colspan="9">${this._tripDetailHtml(t)}</td></tr>` : ""}`).join("") || `<tr><td colspan="9" class="sub">Noch keine Fahrten.</td></tr>`}
+        ${journeys.slice(0, 50).map((j) => this._journeyRow(j)).join("") || `<tr><td colspan="9" class="sub">Noch keine Fahrten.</td></tr>`}
       </table></div></div>
       <div class="card wide"><h2>Fremdladungen</h2>
         <p class="sub">Ladungen außer Haus erkennt der Pilot automatisch über OVMS (Auto lädt, ist aber nicht an der eigenen Wallbox). Den bezahlten Preis fragt er per Push ab, oder du ergänzt ihn hier.</p>

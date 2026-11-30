@@ -137,7 +137,8 @@ async def test_websocket_state_and_plans(hass, entry, halo, hass_ws_client):
     msg = await client.receive_json()
     assert msg["success"], msg
     assert entry.runtime_data.engine.plans[0].id == "we"
-    for number, kind in enumerate(("get_sessions", "get_trips", "get_external_charges",
+    for number, kind in enumerate(("get_sessions", "get_trips", "get_journeys",
+                                   "get_external_charges",
                                    "get_month_statistics", "get_year_statistics",
                                    "get_temperature_statistics", "get_events", "get_health",
                                    "get_plan_preview", "get_replay"), start=3):

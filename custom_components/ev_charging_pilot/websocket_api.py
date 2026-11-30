@@ -14,6 +14,7 @@ from .const import DOMAIN, VERSION
 from .coordinator import ChargingCenter
 from .core.engine import FAILURE_HINTS
 from .core.inputs import Inp
+from .core.journeys import group_trips, journey_summary
 from .core.model import Value
 from .core.planner import ChargeWindow, WeeklySchedule
 from .core.settings import (
@@ -309,6 +310,20 @@ def ws_trips(hass, connection, msg) -> None:
         items = [{k: v for k, v in t.as_dict().items() if k != "trace"}
                  for t in center.monitor.data.trips]
         _send(connection, msg, _paged(items, msg))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{PREFIX}/get_journeys", **PAGING})
+@callback
+def ws_journeys(hass, connection, msg) -> None:
+    """Trips grouped into journeys, newest first; each carries its legs."""
+    if center := _require(connection, msg, hass):
+        max_stop = timedelta(hours=center.engine.settings.journey_stop_h)
+        page = _paged(group_trips(center.monitor.data.trips, max_stop), msg)
+        page["items"] = [
+            {**journey_summary(legs),
+             "legs": [{k: v for k, v in t.as_dict().items() if k != "trace"} for t in legs]}
+            for legs in page["items"]]
+        _send(connection, msg, page)
 
 
 TRIP_TRACE_INPUTS = (Inp.OVMS_SPEED, Inp.OVMS_BATTERY_POWER, Inp.OVMS_SOC)
@@ -610,7 +625,7 @@ COMMANDS = (ws_run_system_check, ws_set_manual_target, ws_set_manual_current, ws
             ws_create_report, ws_list_reports, ws_state,
             ws_health, ws_plan_preview, ws_sessions, ws_session_detail, ws_trip_detail,
             ws_temperature_history,
-            ws_trips, ws_external, ws_month, ws_year,
+            ws_trips, ws_journeys, ws_external, ws_month, ws_year,
             ws_temperature, ws_events, ws_get_plans, ws_set_plans, ws_replay)
 
 

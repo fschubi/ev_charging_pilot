@@ -59,6 +59,7 @@ from .core.settings import (
     OPT_GRID_LIMIT_KW,
     OPT_HV_CYCLES_WARN_PER_DAY,
     OPT_INTERVAL_MIN,
+    OPT_JOURNEY_STOP_H,
     OPT_LOSS_TIMEOUT_S,
     OPT_MAX_AGE_HALO_ENERGY_S,
     OPT_MAX_AGE_HALO_POWER_S,
@@ -460,6 +461,7 @@ class EvChargingPilotOptionsFlow(OptionsFlow):
         return self._form("monitor", {
             d(OPT_ODOMETER_SOURCE): _select([o.value for o in OdometerSource],
                                             OPT_ODOMETER_SOURCE),
+            d(OPT_JOURNEY_STOP_H): _number(0, 12, 0.5, "h"),
             d(OPT_TRIP_MERGE_GAP_MIN): _number(1, 120, unit="min"),
             d(OPT_EVENT_RETENTION_DAYS): _number(7, 730, unit="d"),
             d(OPT_HV_CYCLES_WARN_PER_DAY): _number(1, 100),

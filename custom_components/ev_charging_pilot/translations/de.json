@@ -254,7 +254,8 @@
         "title": "Statistik und Kosten",
         "data": {
           "odometer_source": "Kilometerquelle",
-          "trip_merge_gap_min": "Fahrten zusammenfassen bis",
+          "journey_stop_h": "Dieselbe Fahrt bei Standzeit bis",
+          "trip_merge_gap_min": "Etappen zusammenfassen bis",
           "event_retention_days": "Ereignisse aufbewahren",
           "hv_cycles_warn_per_day": "HV-Zyklen-Warnschwelle pro Tag",
           "interval_min": "Energie-Intervall",

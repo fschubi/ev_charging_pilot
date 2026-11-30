@@ -204,8 +204,11 @@ GROUPS: list[dict[str, Any]] = [
             OdometerSource.AUTO: "automatisch (Fahrzeugdaten, sonst manuell)",
             OdometerSource.OVMS: "aus den Fahrzeugdaten",
             OdometerSource.MANUAL: "manuell eintragen"}),
-        _n("trip_merge_gap_min", "Kurze Stopps zu einer Fahrt zusammenfassen bis", 1, 120, 1,
-           "min", advanced=True),
+        _n("journey_stop_h", "Standzeit, bis zu der es dieselbe Fahrt ist", 0, 12, 0.5, "h",
+           help="Wie der Wert „ab Start“ im Auto: 4 Stunden. 0 = jede Etappe einzeln. "
+                "Gilt auch für schon gespeicherte Fahrten."),
+        _n("trip_merge_gap_min", "Halt ohne Abschließen gehört zur selben Etappe bis", 1, 120,
+           1, "min", advanced=True),
         _n("event_retention_days", "Ereignisse aufbewahren", 7, 730, 1, "Tage", advanced=True),
         _n("interval_min", "Energie-Intervall für Kosten", 5, 60, 5, "min", advanced=True,
            help="5, 10, 15, 20, 30 oder 60 min (Teiler einer Stunde) – andere Werte werden "

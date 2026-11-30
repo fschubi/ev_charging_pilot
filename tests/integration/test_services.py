@@ -280,7 +280,13 @@ async def test_trip_list_and_detail(hass, entry, halo, hass_ws_client):
     await client.send_json({"id": 1, "type": f"{DOMAIN}/get_trips"})
     msg = await client.receive_json()
     assert msg["success"] and "trace" not in msg["result"]["items"][0]
-    await client.send_json({"id": 2, "type": f"{DOMAIN}/get_trip_detail", "trip_id": "t1"})
+    await client.send_json({"id": 2, "type": f"{DOMAIN}/get_journeys"})
+    msg = await client.receive_json()
+    journey = msg["result"]["items"][0]
+    assert msg["success"] and journey["distance_km"] == 14.4
+    assert [leg["trip_id"] for leg in journey["legs"]] == ["t1"]
+    assert "trace" not in journey["legs"][0]
+    await client.send_json({"id": 3, "type": f"{DOMAIN}/get_trip_detail", "trip_id": "t1"})
     msg = await client.receive_json()
     assert msg["success"], msg
     detail = msg["result"]
@@ -288,7 +294,7 @@ async def test_trip_list_and_detail(hass, entry, halo, hass_ws_client):
     # 2.92 kWh net / 0.88 charge efficiency at the configured home price.
     assert detail["grid_energy_kwh"] == round(2.92 / 0.88, 3)
     assert detail["cost_eur"] == round(2.92 / 0.88 * detail["home_price_eur_kwh"], 2)
-    await client.send_json({"id": 3, "type": f"{DOMAIN}/get_trip_detail", "trip_id": "x"})
+    await client.send_json({"id": 4, "type": f"{DOMAIN}/get_trip_detail", "trip_id": "x"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_found"
 

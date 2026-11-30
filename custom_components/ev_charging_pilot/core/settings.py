@@ -94,6 +94,7 @@ OPT_NOTIFY_HV_CYCLES = "notify_hv_cycles"
 OPT_NOTIFY_PLUG_IN = "notify_plug_in_action"
 OPT_ODOMETER_SOURCE = "odometer_source"
 OPT_TRIP_MERGE_GAP_MIN = "trip_merge_gap_min"
+OPT_JOURNEY_STOP_H = "journey_stop_h"
 OPT_EVENT_RETENTION_DAYS = "event_retention_days"
 OPT_HV_CYCLES_WARN_PER_DAY = "hv_cycles_warn_per_day"
 OPT_PRICE_HISTORY = "price_history"
@@ -186,6 +187,7 @@ DEFAULT_OPTIONS: dict[str, Any] = {
     OPT_NOTIFY_PLUG_IN: True,
     OPT_ODOMETER_SOURCE: OdometerSource.AUTO.value,
     OPT_TRIP_MERGE_GAP_MIN: 10,
+    OPT_JOURNEY_STOP_H: 4,
     OPT_EVENT_RETENTION_DAYS: 90,
     OPT_HV_CYCLES_WARN_PER_DAY: 10,
     OPT_PRICE_HISTORY: [{"valid_from": "2026-10-01", "eur_per_kwh": 0.29}],
@@ -324,6 +326,8 @@ class Settings:
     notify: NotifyCategories = field(default_factory=NotifyCategories)
     odometer_source: OdometerSource = OdometerSource.AUTO
     trip_merge_gap_min: int = 10
+    # Parked at most this long: still the same journey (the car's "ab Start" rule).
+    journey_stop_h: float = 4
     event_retention_days: int = 90
     hv_cycles_warn_per_day: int = 10
     price_history: tuple[PricePoint, ...] = (PricePoint(date(2026, 10, 1), 0.29),)
@@ -425,6 +429,7 @@ class Settings:
             ),
             odometer_source=OdometerSource(o[OPT_ODOMETER_SOURCE]),
             trip_merge_gap_min=int(o[OPT_TRIP_MERGE_GAP_MIN]),
+            journey_stop_h=float(o[OPT_JOURNEY_STOP_H]),
             event_retention_days=int(o[OPT_EVENT_RETENTION_DAYS]),
             hv_cycles_warn_per_day=int(o[OPT_HV_CYCLES_WARN_PER_DAY]),
             price_history=prices,

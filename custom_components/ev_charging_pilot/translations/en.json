@@ -254,7 +254,8 @@
         "title": "Statistics and costs",
         "data": {
           "odometer_source": "Odometer source",
-          "trip_merge_gap_min": "Merge trips within",
+          "journey_stop_h": "Same journey if parked up to",
+          "trip_merge_gap_min": "Merge legs within",
           "event_retention_days": "Keep events",
           "hv_cycles_warn_per_day": "HV cycle warning per day",
           "interval_min": "Energy interval",

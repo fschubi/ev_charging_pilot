@@ -579,6 +579,8 @@ Fremdladungen werden immer manuell erfasst (10.5).
 
 Fahrtgrenzen: Eine Fahrt beginnt, wenn OVMS „Fahrbereit“ meldet (Metrik in Phase 5 festlegen, z. B. `v.e.on`), und endet, wenn das Fahrzeug länger als `trip_merge_gap_min` (Default 10 min) aus ist. Kürzere Stopps werden zusammengefasst.
 
+Ergänzung v0.29.0: Diese Einträge sind **Etappen**. Die Anzeige fasst sie zu **Fahrten** zusammen, solange das Auto höchstens `journey_stop_h` (Default 4 h, wie „ab Start“ im Auto) stand.
+
 ```yaml
 trip:
   trip_id, started_at, ended_at

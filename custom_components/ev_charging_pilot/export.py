@@ -5,9 +5,10 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
+from .core.journeys import group_trips, journey_summary
 from .core.monitor import Monitor
 from .core.settings import Settings
 
@@ -30,7 +31,12 @@ def rows(monitor: Monitor, settings: Settings, dataset: str, start: date | None,
             row.pop("energy_intervals", None)
         return out
     if dataset == "trips":
-        return [t.as_dict() for t in data.trips
+        # One row per leg; the same journey_id marks the legs of one journey.
+        journey_of = {
+            leg.trip_id: journey_summary(legs)["journey_id"]
+            for legs in group_trips(data.trips, timedelta(hours=settings.journey_stop_h))
+            for leg in legs}
+        return [{"journey_id": journey_of[t.trip_id], **t.as_dict()} for t in data.trips
                 if _in_range(t.started_at.astimezone(tz), start, end)]
     if dataset == "external":
         return [e.as_dict() for e in data.external if _in_range(e.date, start, end)]

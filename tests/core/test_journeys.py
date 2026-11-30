@@ -85,3 +85,25 @@ def test_summary_marks_charging_and_ignores_legs_without_energy():
 def test_default_is_the_cars_four_hours():
     assert Settings.from_options({}).journey_stop_h == 4
     assert Settings.from_options({OPT_JOURNEY_STOP_H: 0}).journey_stop_h == 0
+
+
+def test_period_counts_journeys_where_they_began_and_export_marks_them():
+    from custom_components.ev_charging_pilot.core.monitor import Monitor
+    from custom_components.ev_charging_pilot.export import rows
+
+    monitor, settings = Monitor(TZ), Settings.from_options({})
+    # One journey over the month boundary, two on one day.
+    for trip in [leg("30 23:00", 30, 10), *saturday()]:
+        monitor.add_trip(trip)
+    late = leg("30 23:50", 20, 4)
+    late.started_at = datetime(2026, 12, 1, 0, 10, tzinfo=TZ)
+    late.ended_at = late.started_at + timedelta(minutes=20)
+    late.trip_id = "t-dec"
+    monitor.add_trip(late)
+    november = monitor.month(2026, 11, settings, datetime(2026, 12, 2).date())
+    december = monitor.month(2026, 12, settings, datetime(2026, 12, 2).date())
+    assert (november["trips"], november["legs"]) == (2, 4)
+    assert (december["trips"], december["legs"]) == (0, 1)
+    ids = {r["trip_id"]: r["journey_id"] for r in rows(monitor, settings, "trips", None, None)}
+    assert ids["t-dec"] == ids["t-30-2300"] == "j-t-30-2300"
+    assert len(set(ids.values())) == 2

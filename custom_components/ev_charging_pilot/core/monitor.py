@@ -97,6 +97,7 @@ class Monitor:
             "efficiency": settings.charge_efficiency,
             "odometer_source": "ovms" if self.odometer_from_ovms(settings) else "manual",
             "today": today,
+            "journey_stop_h": settings.journey_stop_h,
         }
 
     def odometer_from_ovms(self, settings: Settings) -> bool:

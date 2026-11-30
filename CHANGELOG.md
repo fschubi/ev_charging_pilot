@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.1 – 2026-11-30
+
+- **Fahrtenzähler zählt Fahrten.** Monats- und Jahreswerte zählen jetzt Fahrten wie in der
+  Liste; die Jahresübersicht nennt dazu die Etappen („12 Fahrten aus 19 Etappen“).
+- **CSV-/JSON-Export** der Fahrten hat eine Spalte `journey_id`: Etappen derselben Fahrt
+  tragen denselben Wert. Weiterhin eine Zeile je Etappe.
+
 ## 0.29.0 – 2026-11-30
 
 Fahrten wie im Auto:

@@ -142,7 +142,6 @@ CI: `tests.yaml` (pytest, ruff, Panel-Syntax), `validate.yaml` (hassfest, HACS).
 
 ## Fortschritts-Log (letzte fünf)
 
-- **2026-11-15 – v0.28.1 Kabel-Auswahl.** Config-Flow-Selektor für den Kabelstatus erlaubt auch `sensor` (`INPUT_DOMAINS`), sonst war der OCPP-Status-Sensor nicht wählbar.
 - **2026-11-16 – v0.28.2 Steckprobe/OCPP.** Eine ohne Auto freigegebene OCPP-Wallbox meldet 60 s „Preparing“ (Feld 16.11.: 4× falsches PLUGGED_IN + Push „Eingesteckt“). `Executor.awaiting_car(status)`: DISCONNECTED + Steckprobe/Sicherheitsfreigabe aktiv + Status Preparing → Kabel False (Engine vor `plugged_in()`, Executor `_cable_seen`); echtes Auto meldet sofort SuspendedEV/Charging.
 - **2026-11-22 – v0.28.3 Wallbox beweist Heimladung.** OVMS-Standort funktioniert wieder (Antenne) und bleibt Hauptkriterium. Fließt Halo-Leistung (GOOD > Schwelle) und bestätigt der Standort „home“ nicht (not_home eingefroren, unavailable), zählt das Auto als zuhause (`Engine._read_values`: Location = Value „home“, ESTIMATED, Quelle halo) und „OVMS lädt nicht“ erzeugt kein `DATA_CONFLICT` (Feld 22.11.: Klima-Ladung, Tracker 16 km entfernt). Mit bestätigtem Standort bleibt der Konflikt.
 - **2026-11-27 – v0.28.4 Reload nur über den Update-Listener** (HA 2026.12). `_async_entry_updated`
@@ -153,3 +152,5 @@ CI: `tests.yaml` (pytest, ruff, Panel-Syntax), `validate.yaml` (hassfest, HACS).
   „ab Start“-Regel des 453 laut Betriebsanleitung, 0 = aus), `p-`-Rekonstruktionen allein; WS
   `get_journeys`, Panel-Zeile je Fahrt mit Etappen. `trip_merge_gap_min`/Verriegelung bilden
   weiter die Etappen.
+- **2026-11-30 – v0.29.1 Fahrtenzähler/Export.** `period_summary`: `trips` = Fahrten (gezählt
+  dort, wo sie beginnen), `legs` = Etappen; Export `trips` mit `journey_id`.

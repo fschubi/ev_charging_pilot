@@ -2035,7 +2035,7 @@ class EvPilotPanel extends HTMLElement {
       </table></div><p class="sub">Fahrzeugverbrauch netto (verbraucht minus Rekuperation), nur Fahrten ab 1 km mit Energiedaten. * Netz geschätzt mit dem gemessenen Ladeverlust, Kosten mit deinem tatsächlichen Heimstrompreis. „gegen Anzeige“: gefahrene km verglichen mit dem, um wie viel die Reichweitenanzeige sank – „10 % weiter“ heißt, du bist weiter gekommen als angezeigt, „10 % kürzer“, die Anzeige war zu optimistisch. Die laufende Heizung senkt die Anzeige, daher schwankt der Wert.</p></div>`;
     return `<div class="grid">
       <div class="card"><h2>${this._year}: Strecke</h2><div class="big">${num(y.distance_km, 0, "km")}</div>
-        <div class="sub">${y.trips ?? 0} Fahrten · Qualität ${esc(QUALITY_TEXT[y.quality] || y.quality || "–")}</div></div>
+        <div class="sub">${y.trips ?? 0} Fahrten${y.legs > y.trips ? ` aus ${y.legs} Etappen` : ""} · Qualität ${esc(QUALITY_TEXT[y.quality] || y.quality || "–")}</div></div>
       <div class="card"><h2>Fahrzeugverbrauch</h2><div class="big">${num(y.vehicle_consumption_kwh_100km, 1, "kWh/100 km")}</div>
         <div class="sub">aus dem Akku laut OVMS (verbraucht minus Rekuperation) – der Wert aus dem Auto</div></div>
       <div class="card"><h2>Netzverbrauch Fahren</h2><div class="big">${num(y.grid_consumption_kwh_100km, 1, "kWh/100 km")}</div>

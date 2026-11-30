@@ -1,5 +1,6 @@
 # Entwickler-Changelog (vollständige Historie)
 
+- **2026-11-15 – v0.28.1 Kabel-Auswahl.** Config-Flow-Selektor für den Kabelstatus erlaubt auch `sensor` (`INPUT_DOMAINS`), sonst war der OCPP-Status-Sensor nicht wählbar.
 - **2026-11-15 – v0.28.0 OCPP-Kabelstatus.** Halo läuft über die HACS-Integration „ocpp“ (`ws://…:9000`, Entitäten `*.halo_*`), kein Kabel-Sensor: `inputs.OCPP_PLUGGED_STATES` (Preparing/SuspendedEV/SuspendedEVSE/Finishing, plus Charging) → `CABLE_CONNECTED` True aus `sensor.halo_status_connector`; Available False. Ladefreigabe = `switch.halo_charge_control` (RemoteStart/Stop), Neustart aus Finishing ohne Abziehen getestet.
 - **2026-11-15 – v0.27.36 Steckprobe bei veraltetem Standort.** `Engine._plug_probe`: `at_home`
   auch bei `location_stale`. Durchsicht Planer/Executor/Sessions/Fahrten ohne weitere Funde;

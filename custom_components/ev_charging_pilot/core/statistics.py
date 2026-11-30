@@ -15,6 +15,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from .costs import FixedPriceHistory
+from .journeys import group_trips
 from .prices import parse_price_input  # noqa: F401 – part of the statistics API
 from .sessions import ChargeSession
 from .trips import MIN_CONSUMPTION_KM, Trip, net_energy
@@ -182,6 +183,7 @@ def period_summary(
     efficiency: float,
     odometer_source: str,
     today: date | None = None,
+    journey_stop_h: float = 0,
 ) -> dict[str, Any]:
     """Balance of one period with SOC correction (§10.6)."""
     home_kwh, home_cost = _home_energy(data.sessions, start, end, prices)
@@ -294,7 +296,11 @@ def period_summary(
         if distance else None,
         "sessions": len(successful),
         "failed_sessions": len(sessions) - len(successful),
-        "trips": len(trips),
+        # Journeys as the trip list shows them, counted where they began – so the
+        # months add up to the year.
+        "trips": sum(1 for legs in group_trips(data.trips, timedelta(hours=journey_stop_h))
+                     if start <= legs[0].started_at < end),
+        "legs": len(trips),
         "outside_temp_avg_c": avg_temp,
         "complete": complete,
         "quality": "ESTIMATED" if estimated else "GOOD",

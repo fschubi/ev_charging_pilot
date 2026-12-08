@@ -249,6 +249,11 @@ class Executor:
                 self._on_unplugged(now)
         elif cable is True and self.state is ExecState.DISCONNECTED:
             text = "Kabel gesteckt (Steckprobe)" if self._probe_until else "Kabel gesteckt"
+            if self._probe_until is not None:
+                # The probe has done its job: outside a window the Halo goes off at once.
+                # The switch pause would let the car charge until it expires (08.12.2026:
+                # 11 kW for 96 s after plugging in).
+                self._last_switch_at = None
             self._probe_until = None
             self._go(ExecState.IDLE, now, "CABLE_CONNECTED", text, Category.CHARGING)
         if cable is not None:

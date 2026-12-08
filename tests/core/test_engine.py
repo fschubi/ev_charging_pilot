@@ -734,7 +734,9 @@ def test_plug_probe_after_locking_at_home_finds_the_sleeping_car():
     world.run(30)
     assert "CABLE_CONNECTED" in world.events and "PLUGGED_IN" in world.events
     assert world.engine.executor.state is not ExecState.DISCONNECTED
-    world.run(300)  # no charge window: the wallbox goes off again
+    # no charge window: off at once, not after the switch pause (08.12.2026)
+    assert world.commands[-1] is CommandKind.DISABLE_CHARGER
+    world.run(300)
     assert world.commands[-1] is CommandKind.DISABLE_CHARGER
     assert "PLUG_PROBE_EMPTY" not in world.events
 

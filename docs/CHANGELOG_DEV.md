@@ -1,5 +1,6 @@
 # Entwickler-Changelog (vollständige Historie)
 
+- **2026-11-16 – v0.28.2 Steckprobe/OCPP.** Eine ohne Auto freigegebene OCPP-Wallbox meldet 60 s „Preparing“ (Feld 16.11.: 4× falsches PLUGGED_IN + Push „Eingesteckt“). `Executor.awaiting_car(status)`: DISCONNECTED + Steckprobe/Sicherheitsfreigabe aktiv + Status Preparing → Kabel False (Engine vor `plugged_in()`, Executor `_cable_seen`); echtes Auto meldet sofort SuspendedEV/Charging.
 - **2026-11-15 – v0.28.1 Kabel-Auswahl.** Config-Flow-Selektor für den Kabelstatus erlaubt auch `sensor` (`INPUT_DOMAINS`), sonst war der OCPP-Status-Sensor nicht wählbar.
 - **2026-11-15 – v0.28.0 OCPP-Kabelstatus.** Halo läuft über die HACS-Integration „ocpp“ (`ws://…:9000`, Entitäten `*.halo_*`), kein Kabel-Sensor: `inputs.OCPP_PLUGGED_STATES` (Preparing/SuspendedEV/SuspendedEVSE/Finishing, plus Charging) → `CABLE_CONNECTED` True aus `sensor.halo_status_connector`; Available False. Ladefreigabe = `switch.halo_charge_control` (RemoteStart/Stop), Neustart aus Finishing ohne Abziehen getestet.
 - **2026-11-15 – v0.27.36 Steckprobe bei veraltetem Standort.** `Engine._plug_probe`: `at_home`
